@@ -1,0 +1,39 @@
+# The demo's Foundry project. It compiles the repository's verifier (../evm/src) with the settings of evm/foundry.toml.
+# lib/openzeppelin-contracts: OpenZeppelin Contracts v5.7.0 (forge install --no-git OpenZeppelin/openzeppelin-contracts@v5.7.0).
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+cache_path = "cache"
+libs = ["lib"]
+solc = "0.8.39"
+optimizer = true
+optimizer_runs = 1000000
+evm_version = "cancun"
+via_ir = true
+allow_paths = ["../evm"]
+remappings = ["leansphincs/=../evm/src/", "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"]
+isolate = false   # as in evm/foundry.toml: a top-level call is not charged as a transaction (calldata, cold accounts)
+# No metadata in the bytecode: the vault pins the verifier's code hash (src/VerifierPin.sol), which should depend on
+# the source and the compiler settings only, not on file paths.
+cbor_metadata = false
+bytecode_hash = "none"
+
+# Property testing. A run of the vault costs one leanSPHINCS verification (~90k gas), so the defaults are modest;
+# FOUNDRY_PROFILE=deep (./security.sh --deep) runs ten times more.
+[profile.default.fuzz]
+runs = 256
+seed = "0x5eed"
+
+[profile.default.invariant]
+runs = 64
+depth = 32
+fail_on_revert = false
+
+[profile.deep.fuzz]
+runs = 2560
+
+[profile.deep.invariant]
+runs = 640
+depth = 64
+fail_on_revert = false
